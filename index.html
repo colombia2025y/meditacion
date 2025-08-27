@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZenMoves - Meditación y Actividad Física</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style id="app-style">
+    :root {
+      --primary: #7C9CB4;
+      --secondary: #E4C1B1;
+      --accent: #B3D0C7;
+      --light: #F8F5F2;
+      --dark: #3D5467;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--light);
+      color: var(--dark);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      border: none;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: 500;
+      transition: all 0.3s;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    .btn-primary:hover {
+      background-color: #6A8BA3;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      border: none;
+      color: var(--dark);
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .btn-secondary:hover {
+      background-color: #D3B0A0;
+    }
+
+    .card {
+      background-color: white;
+      border-radius: 16px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .progress-bar {
+      height: 8px;
+      background-color: #E0E0E0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar div {
+      height: 100%;
+      background-color: var(--primary);
+    }
+
+    /* Mobile navigation */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: white;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    /* Custom radio buttons */
+    .custom-radio input[type="radio"] {
+      display: none;
+    }
+
+    .custom-radio label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      background-color: white;
+      border-radius: 12px;
+      border: 2px solid #E0E0E0;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .custom-radio input[type="radio"]:checked + label {
+      border-color: var(--primary);
+      background-color: rgba(124, 156, 180, 0.1);
+    }
+
+    .custom-badge {
+      display: inline-block;
+      border-radius: 50px;
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .session-timeline {
+      position: relative;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 30px;
+      margin-bottom: 24px;
+    }
+
+    .timeline-item:before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 2px;
+      background-color: var(--accent);
+    }
+
+    .timeline-item:after {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--primary);
+    }
+
+    .audio-player {
+      background-color: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Desktop styles */
+    @media (min-width: 768px) {
+      .sidebar {
+        min-width: 250px;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+      }
+      
+      .main-content {
+        margin-left: 250px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+  <!-- Language Selector -->
+  <div class="fixed top-4 right-4 z-50">
+    <button id="language-toggle" class="bg-white p-2 rounded-full shadow-md flex items-center justify-center">
+      <span id="current-lang" class="mr-1">ES</span>
+      <i class="fas fa-globe text-gray-600"></i>
+    </button>
+  </div>
+
+  <!-- Mobile Nav -->
+  <div class="md:hidden mobile-nav">
+    <div class="flex justify-around py-3">
+      <a href="javascript:void(0)" class="flex flex-col items-center text-center active-nav" data-page="home">
+        <i class="fas fa-play text-lg text-primary"></i>
+        <span class="text-xs mt-1" data-lang-key="sessions">Sesiones</span>
+      </a>
+      <a href="javascript:void(0)" class="flex flex-col items-center text-center text-gray-500" data-page="progress">
+        <i class="fas fa-chart-line text-lg"></i>
+        <span class="text-xs mt-1" data-lang-key="progress">Progreso</span>
+      </a>
+      <a href="javascript:void(0)" class="flex flex-col items-center text-center text-gray-500" data-page="settings">
+        <i class="fas fa-cog text-lg"></i>
+        <span class="text-xs mt-1" data-lang-key="settings">Ajustes</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Desktop Sidebar -->
+  <aside class="bg-white sidebar hidden md:flex flex-col">
+    <div class="p-6">
+      <h1 class="text-2xl font-bold text-center mb-8">
+        <span class="text-primary">Zen</span>Moves
+      </h1>
+      <nav class="flex flex-col space-y-2">
+        <a href="javascript:void(0)" class="px-4 py-3 rounded-lg bg-primary bg-opacity-10 text-primary flex items-center" data-page="home">
+          <i class="fas fa-play mr-3"></i>
+          <span data-lang-key="sessions">Sesiones</span>
+        </a>
+        <a href="javascript:void(0)" class="px-4 py-3 rounded-lg hover:bg-gray-100 flex items-center" data-page="progress">
+          <i class="fas fa-chart-line mr-3"></i>
+          <span data-lang-key="progress">Progreso</span>
+        </a>
+        <a href="javascript:void(0)" class="px-4 py-3 rounded-lg hover:bg-gray-100 flex items-center" data-page="settings">
+          <i class="fas fa-cog mr-3"></i>
+          <span data-lang-key="settings">Ajustes</span>
+        </a>
+      </nav>
+    </div>
+    <div class="mt-auto p-6">
+      <div class="bg-gray-100 rounded-lg p-4">
+        <div class="flex items-center mb-2">
+          <div class="w-10 h-10 rounded-full bg-accent flex items-center justify-center text-white">
+            <i class="fas fa-fire"></i>
+          </div>
+          <div class="ml-3">
+            <p class="font-medium" data-lang-key="current-streak">Racha actual</p>
+            <p class="text-2xl font-bold">3 <span class="text-sm font-normal" data-lang-key="days">días</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Container -->
+  <main class="pb-16 md:pb-0 md:main-content">
+    <!-- Home Page (Guided Sessions) -->
+    <section id="home-page" class="min-h-screen p-4 md:p-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="mb-8 text-center md:text-left">
+          <h1 class="text-3xl md:text-4xl font-bold mb-2" data-lang-key="welcome-message">Bienestar para tu mente y cuerpo</h1>
+          <p class="text-gray-600" data-lang-key="welcome-submessage">Comienza tu viaje hacia la calma y la energía</p>
+        </div>
+
+        <!-- Session Creator -->
+        <div class="card p-6 mb-8">
+          <h2 class="text-xl font-semibold mb-4" data-lang-key="create-session">Crear nueva sesión</h2>
+          
+          <form id="session-form">
+            <div class="mb-6">
+              <label class="block text-gray-700 mb-3" data-lang-key="session-type">Tipo de sesión</label>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="custom-radio">
+                  <input type="radio" name="session-type" id="meditation-only" value="meditation" checked>
+                  <label for="meditation-only" class="text-center">
+                    <i class="fas fa-om text-2xl mb-2 text-primary"></i>
+                    <span data-lang-key="meditation-only">Solo meditación</span>
+                  </label>
+                </div>
+                <div class="custom-radio">
+                  <input type="radio" name="session-type" id="combined" value="combined">
+                  <label for="combined" class="text-center">
+                    <i class="fas fa-running text-2xl mb-2 text-secondary"></i>
+                    <span data-lang-key="meditation-movement">Meditación + Movimiento</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            
+            <div class="mb-6">
+              <label class="block text-gray-700 mb-3" data-lang-key="duration">Duración</label>
+              <div class="grid grid-cols-3 gap-3">
+                <button type="button" class="btn-secondary duration-btn" data-value="5">5 min</button>
+                <button type="button" class="btn-secondary duration-btn" data-value="10">10 min</button>
+                <button type="button" class="btn-secondary duration-btn" data-value="15">15 min</button>
+              </div>
+            </div>
+            
+            <input type="hidden" name="selected-duration" id="selected-duration" value="">
+            
+            <button type="submit" class="btn-primary w-full" data-lang-key="start-session">Comenzar sesión</button>
+          </form>
+        </div>
+
+        <!-- Recent Sessions -->
+        <div class="mb-8">
+          <h2 class="text-xl font-semibold mb-4" data-lang-key="recent-sessions">Sesiones recientes</h2>
+          <div class="space-y-3">
+            <div class="card p-4">
+              <div class="flex justify-between items-center">
+                <div>
+                  <span class="custom-badge bg-primary bg-opacity-10 text-primary mb-2" data-lang-key="meditation">Meditación</span>
+                  <p class="font-medium">10:30 AM - <span data-lang-key="today">Hoy</span></p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold">10 min</p>
+                  <div class="flex items-center mt-1">
+                    <i class="fas fa-star text-yellow-400 mr-1"></i>
+                    <span>4/5</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card p-4">
+              <div class="flex justify-between items-center">
+                <div>
+                  <span class="custom-badge bg-secondary bg-opacity-10 text-secondary mb-2" data-lang-key="combined">Combinado</span>
+                  <p class="font-medium"><span data-lang-key="yesterday">Ayer</span> - 7:15 PM</p>
+                </div>
+                <div class="text-right">
+                  <p class="font-bold">15 min</p>
+                  <div class="flex items-center mt-1">
+                    <i class="fas fa-star text-yellow-400 mr-1"></i>
+                    <span>5/5</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Session View -->
+    <section id="session-view" class="hidden min-h-screen p-4 md:p-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="flex items-center mb-6">
+          <button id="back-to-home" class="mr-3 p-2 rounded-full hover:bg-gray-100">
+            <i class="fas fa-arrow-left"></i>
+          </button>
+          <h1 class="text-2xl font-bold" id="session-title">Meditación guiada</h1>
+        </div>
+
+        <!-- Audio Player -->
+        <div class="audio-player mb-6">
+          <audio id="meditation-audio" controls class="w-full">
+            <source src="" type="audio/mpeg">
+            <span data-lang-key="browser-not-supported">Tu navegador no soporta el elemento de audio.</span>
+          </audio>
+          <div class="flex justify-between items-center mt-3">
+            <span id="current-time">0:00</span>
+            <div class="flex items-center">
+              <button class="p-2 rounded-full hover:bg-gray-100 mr-2">
+                <i class="fas fa-step-backward"></i>
+              </button>
+              <button id="play-pause" class="bg-primary text-white p-3 rounded-full">
+                <i class="fas fa-play"></i>
+              </button>
+              <button class="p-2 rounded-full hover:bg-gray-100 ml-2">
+                <i class="fas fa-step-forward"></i>
+              </button>
+            </div>
+            <span id="duration">0:00</span>
+          </div>
+        </div>
+
+        <!-- Session Timeline -->
+        <div class="session-timeline">
+          <div class="timeline-item active">
+            <div class="mb-2">
+              <span class="font-medium" data-lang-key="preparation">Preparación</span>
+              <span class="text-sm text-gray-500 ml-2">2 min</span>
+            </div>
+            <div class="card p-4 mb-4">
+              <p data-lang-key="preparation-instruction">Encuentra un lugar cómodo donde puedas sentarte sin distracciones. Siéntate con la espalda recta pero relajada.</p>
+              <img src="https://cdn.pixabay.com/photo/2018/01/01/01/56/yoga-3053488_960_720.jpg" alt="Meditation position" class="w-full h-40 object-cover rounded-lg my-3">
+              <p class="text-sm text-gray-600" data-lang-key="preparation-detail">Respira profundamente y comienza a relajar tu cuerpo desde la cabeza hasta los pies.</p>
+            </div>
+          </div>
+          
+          <div class="timeline-item">
+            <div class="mb-2">
+              <span class="font-medium" data-lang-key="breathing">Respiración consciente</span>
+              <span class="text-sm text-gray-500 ml-2">3 min</span>
+            </div>
+            <div class="card p-4 mb-4">
+              <p data-lang-key="breathing-instruction">Concéntrate en tu respiración. Inhala profundamente por la nariz y exhala lentamente por la boca.</p>
+            </div>
+          </div>
+          
+          <div class="timeline-item">
+            <div class="mb-2">
+              <span class="font-medium" data-lang-key="body-scan">Escaneo corporal</span>
+              <span class="text-sm text-gray-500 ml-2">5 min</span>
+            </div>
+          </div>
+          
+          <div class="timeline-item">
+            <div class="mb-2">
+              <span class="font-medium" data-lang-key="closing">Cierre</span>
+              <span class="text-sm text-gray-500 ml-2">2 min</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session Complete (initially hidden) -->
+        <div id="session-complete" class="hidden text-center py-8">
+          <div class="mb-6">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i class="fas fa-check text-3xl text-green-500"></i>
+            </div>
+            <h2 class="text-2xl font-bold mb-2" data-lang-key="session-complete">¡Sesión completada!</h2>
+            <p class="text-gray-600" data-lang-key="feeling-question">¿Cómo te sientes?</p>
+          </div>
+          
+          <div class="flex justify-center space-x-4 mb-8">
+            <button class="p-3 hover:bg-gray-100 rounded-full">
+              <i class="far fa-frown text-2xl text-gray-400"></i>
+            </button>
+            <button class="p-3 hover:bg-gray-100 rounded-full">
+              <i class="far fa-meh text-2xl text-gray-400"></i>
+            </button>
+            <button class="p-3 hover:bg-gray-100 rounded-full">
+              <i class="far fa-smile text-2xl text-yellow-500"></i>
+            </button>
+            <button class="p-3 hover:bg-gray-100 rounded-full">
+              <i class="far fa-grin-stars text-2xl text-gray-400"></i>
+            </button>
+          </div>
+          
+          <textarea class="w-full p-4 border border-gray-300 rounded-lg mb-6" rows="3" placeholder="Añade notas sobre tu experiencia (opcional)"></textarea>
+          
+          <button class="btn-primary" data-lang-key="save-and-return">Guardar y regresar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress Page -->
+    <section id="progress-page" class="hidden min-h-screen p-4 md:p-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="mb-8 text-center md:text-left">
+          <h1 class="text-3xl md:text-4xl font-bold mb-2" data-lang-key="your-progress">Tu progreso</h1>
+          <p class="text-gray-600" data-lang-key="progress-description">Seguimiento de tu viaje de meditación y actividad física</p>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div class="card p-4 text-center">
+            <p class="text-sm text-gray-600 mb-1" data-lang-key="this-week">Esta semana</p>
+            <p class="text-2xl font-bold">3</p>
+            <p class="text-xs text-gray-500" data-lang-key="sessions">sesiones</p>
+          </div>
+          
+          <div class="card p-4 text-center">
+            <p class="text-sm text-gray-600 mb-1" data-lang-key="this-month">Este mes</p>
+            <p class="text-2xl font-bold">12</p>
+            <p class="text-xs text-gray-500" data-lang-key="sessions">sesiones</p>
+          </div>
+          
+          <div class="card p-4 text-center">
+            <p class="text-sm text-gray-600 mb-1" data-lang-key="streak">Racha</p>
+            <p class="text-2xl font-bold">3</p>
+            <p class="text-xs text-gray-500" data-lang-key="days">días</p>
+          </div>
+          
+          <div class="card p-4 text-center">
+            <p class="text-sm text-gray-600 mb-1" data-lang-key="total-time">Tiempo total</p>
+            <p class="text-2xl font-bold">2.5h</p>
+          </div>
+        </div>
+
+        <!-- Weekly Activity -->
+        <div class="card p-6 mb-8">
+          <h2 class="text-xl font-semibold mb-4" data-lang-key="weekly-activity">Actividad semanal</h2>
+          <div class="grid grid-cols-7 gap-2 mb-4">
+            <div class="text-center">
+              <div class="h-20 md:h-32 bg-primary bg-opacity-20 rounded-lg mb-1"></div>
+              <p class="text-xs font-medium" data-lang-key="mon-abbr">L</p>
+            </div>
+            <div class="text-center">
+              <div class="h-20 md:h-32 bg-primary bg-opacity-60 rounded-lg mb-1"></div>
+              <p class="text-xs font-medium" data-lang-key="tue-abbr">M</p>
+            </div>
+            <div class="text-center">
+              <div class="h-20 md:h-32 bg-primary bg-opacity-10 rounded-lg mb-1"></div>
+              <p class="text-xs font-medium" data-lang-key="wed-abbr">X</p>
+            </div>
+            <div class="text-center">
+              <div class="h-20 md:h-32 bg-gray-200 rounded-lg mb-1"></div>
+              <p class="text-xs font-medium" data-lang-key="thu-abbr">J</p>
+            </div>
+            <div class="text-center">
+              <div class="h-20 md:h-32 bg-primary bg-opacity-40 rounded-lg mb-1"></div>
+              <p class="text-xs font-medium" data-lang-key="fri-abbr">V</p>
+            </div>
+            <div class="text-center">
+              <div class="h-20 md:h-32 bg-gray-200 rounded-lg mb-1"></div>
+              <p class="text-xs font-medium" data-lang-key="sat-abbr">S</p>
+            </div>
+            <div class="text-center">
+              <div class="h-20 md:h-32 bg-gray-200 rounded-lg mb-1"></div>
+              <p class="text-xs font-medium" data-lang-key="sun-abbr">D</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="mb-8">
+          <h2 class="text-xl font-semibold mb-4" data-lang-key="achievements">Logros</h2>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="card p-4 text-center">
+              <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                <i class="fas fa-award text-yellow-500"></i>
+              </div>
+              <p class="font-medium" data-lang-key="first-session">Primera sesión</p>
+            </div>
+            <div class="card p-4 text-center">
+              <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                <i class="fas fa-calendar-check text-blue-500"></i>
+              </div>
+              <p class="font-medium" data-lang-key="three-day-streak">Racha de 3 días</p>
+            </div>
+            <div class="card p-4 text-center opacity-50">
+              <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-2">
+                <i class="fas fa-unlock text-gray-400"></i>
+              </div>
+              <p class="font-medium" data-lang-key="seven-day-streak">Racha de 7 días</p>
+            </div>
+            <div class="card p-4 text-center opacity-50">
+              <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-2">
+                <i class="fas fa-unlock text-gray-400"></i>
+              </div>
+              <p class="font-medium" data-lang-key="ten-sessions">10 sesiones</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings Page -->
+    <section id="settings-page" class="hidden min-h-screen p-4 md:p-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="mb-8 text-center md:text-left">
+          <h1 class="text-3xl md:text-4xl font-bold mb-2" data-lang-key="settings">Ajustes</h1>
+          <p class="text-gray-600" data-lang-key="settings-description">Personaliza tu experiencia</p>
+        </div>
+
+        <!-- Settings Form -->
+        <div class="card p-6 mb-8">
+          <form id="settings-form">
+            <div class="mb-6">
+              <label class="block text-gray-700 mb-2" data-lang-key="language">Idioma</label>
+              <select class="w-full p-3 border border-gray-300 rounded-lg">
+                <option value="es" selected>Español</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+
+            <div class="mb-6">
+              <label class="block text-gray-700 mb-2" data-lang-key="default-duration">Duración predeterminada</label>
+              <select class="w-full p-3 border border-gray-300 rounded-lg">
+                <option value="5">5 minutos</option>
+                <option value="10" selected>10 minutos</option>
+                <option value="15">15 minutos</option>
+                <option value="20">20 minutos</option>
+              </select>
+            </div>
+
+            <div class="mb-6">
+              <label class="block text-gray-700 mb-2" data-lang-key="preferred-activities">Actividades preferidas</label>
+              <div class="space-y-2">
+                <div class="flex items-center">
+                  <input type="checkbox" id="breathing" checked class="mr-2">
+                  <label for="breathing" data-lang-key="breathing-exercises">Ejercicios de respiración</label>
+                </div>
+                <div class="flex items-center">
+                  <input type="checkbox" id="stretching" checked class="mr-2">
+                  <label for="stretching" data-lang-key="gentle-stretching">Estiramientos suaves</label>
+                </div>
+                <div class="flex items-center">
+                  <input type="checkbox" id="yoga" class="mr-2">
+                  <label for="yoga" data-lang-key="yoga-poses">Posturas de yoga</label>
+                </div>
+                <div class="flex items-center">
+                  <input type="checkbox" id="visualization" class="mr-2">
+                  <label for="visualization" data-lang-key="visualization">Visualización</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <label class="block text-gray-700 mb-2" data-lang-key="volume">Volumen</label>
+              <input type="range" min="0" max="100" value="80" class="w-full">
+            </div>
+
+            <div class="mb-6">
+              <div class="flex items-center justify-between">
+                <label class="text-gray-700" data-lang-key="notifications">Notificaciones</label>
+                <label class="switch">
+                  <input type="checkbox" checked>
+                  <span class="slider round"></span>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary w-full" data-lang-key="save-settings">Guardar configuración</button>
+          </form>
+        </div>
+
+        <div class="text-center">
+          <p class="text-sm text-gray-500" data-lang-key="app-version">Versión 1.0.0</p>
+          <div class="mt-4 space-x-4">
+            <a href="javascript:void(0)" class="text-sm text-primary hover:underline" data-lang-key="privacy-policy">Política de privacidad</a>
+            <a href="javascript:void(0)" class="text-sm text-primary hover:underline" data-lang-key="terms-of-service">Términos de servicio</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script id="app-script">
+    // Language Dictionary
+    const languageDictionary = {
+      "es": {
+        "sessions": "Sesiones",
+        "progress": "Progreso",
+        "settings": "Ajustes",
+        "welcome-message": "Bienestar para tu mente y cuerpo",
+        "welcome-submessage": "Comienza tu viaje hacia la calma y la energía",
+        "create-session": "Crear nueva sesión",
+        "session-type": "Tipo de sesión",
+        "meditation-only": "Solo meditación",
+        "meditation-movement": "Meditación + Movimiento",
+        "duration": "Duración",
+        "start-session": "Comenzar sesión",
+        "recent-sessions": "Sesiones recientes",
+        "meditation": "Meditación",
+        "combined": "Combinado",
+        "today": "Hoy",
+        "yesterday": "Ayer",
+        "current-streak": "Racha actual",
+        "days": "días",
+        "browser-not-supported": "Tu navegador no soporta el elemento de audio.",
+        "preparation": "Preparación",
+        "breathing": "Respiración consciente",
+        "body-scan": "Escaneo corporal",
+        "closing": "Cierre",
+        "preparation-instruction": "Encuentra un lugar cómodo donde puedas sentarte sin distracciones. Siéntate con la espalda recta pero relajada.",
+        "preparation-detail": "Respira profundamente y comienza a relajar tu cuerpo desde la cabeza hasta los pies.",
+        "breathing-instruction": "Concéntrate en tu respiración. Inhala profundamente por la nariz y exhala lentamente por la boca.",
+        "session-complete": "¡Sesión completada!",
+        "feeling-question": "¿Cómo te sientes?",
+        "save-and-return": "Guardar y regresar",
+        "your-progress": "Tu progreso",
+        "progress-description": "Seguimiento de tu viaje de meditación y actividad física",
+        "this-week": "Esta semana",
+        "this-month": "Este mes",
+        "streak": "Racha",
+        "total-time": "Tiempo total",
+        "weekly-activity": "Actividad semanal",
+        "mon-abbr": "L",
+        "tue-abbr": "M",
+        "wed-abbr": "X",
+        "thu-abbr": "J",
+        "fri-abbr": "V",
+        "sat-abbr": "S",
+        "sun-abbr": "D",
+        "achievements": "Logros",
+        "first-session": "Primera sesión",
+        "three-day-streak": "Racha de 3 días",
+        "seven-day-streak": "Racha de 7 días",
+        "ten-sessions": "10 sesiones",
+        "settings-description": "Personaliza tu experiencia",
+        "language": "Idioma",
+        "default-duration": "Duración predeterminada",
+        "preferred-activities": "Actividades preferidas",
+        "breathing-exercises": "Ejercicios de respiración",
+        "gentle-stretching": "Estiramientos suaves",
+        "yoga-poses": "Posturas de yoga",
+        "visualization": "Visualización",
+        "volume": "Volumen",
+        "notifications": "Notificaciones",
+        "save-settings": "Guardar configuración",
+        "app-version": "Versión 1.0.0",
+        "privacy-policy": "Política de privacidad",
+        "terms-of-service": "Términos de servicio"
+      },
+      "en": {
+        "sessions": "Sessions",
+        "progress": "Progress",
+        "settings": "Settings",
+        "welcome-message": "Wellness for your mind and body",
+        "welcome-submessage": "Begin your journey to calm and energy",
+        "create-session": "Create new session",
+        "session-type": "Session type",
+        "meditation-only": "Meditation only",
+        "meditation-movement": "Meditation + Movement",
+        "duration": "Duration",
+        "start-session": "Start session",
+        "recent-sessions": "Recent sessions",
+        "meditation": "Meditation",
+        "combined": "Combined",
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "current-streak": "Current streak",
+        "days": "days",
+        "browser-not-supported": "Your browser does not support the audio element.",
+        "preparation": "Preparation",
+        "breathing": "Mindful breathing",
+        "body-scan": "Body scan",
+        "closing": "Closing",
+        "preparation-instruction": "Find a comfortable place where you can sit without distractions. Sit with your back straight but relaxed.",
+        "preparation-detail": "Breathe deeply and begin to relax your body from head to toe.",
+        "breathing-instruction": "Focus on your breathing. Inhale deeply through your nose and exhale slowly through your mouth.",
+        "session-complete": "Session complete!",
+        "feeling-question": "How do you feel?",
+        "save-and-return": "Save and return",
+        "your-progress": "Your progress",
+        "progress-description": "Track your meditation and physical activity journey",
+        "this-week": "This week",
+        "this-month": "This month",
+        "streak": "Streak",
+        "total-time": "Total time",
+        "weekly-activity": "Weekly activity",
+        "mon-abbr": "M",
+        "tue-abbr": "T",
+        "wed-abbr": "W",
+        "thu-abbr": "T",
+        "fri-abbr": "F",
+        "sat-abbr": "S",
+        "sun-abbr": "S",
+        "achievements": "Achievements",
+        "first-session": "First session",
+        "three-day-streak": "3-day streak",
+        "seven-day-streak": "7-day streak",
+        "ten-sessions": "10 sessions",
+        "settings-description": "Customize your experience",
+        "language": "Language",
+        "default-duration": "Default duration",
+        "preferred-activities": "Preferred activities",
+        "breathing-exercises": "Breathing exercises",
+        "gentle-stretching": "Gentle stretching",
+        "yoga-poses": "Yoga poses",
+        "visualization": "Visualization",
+        "volume": "Volume",
+        "notifications": "Notifications",
+        "save-settings": "Save settings",
+        "app-version": "Version 1.0.0",
+        "privacy-policy": "Privacy policy",
+        "terms-of-service": "Terms of service"
+      }
+    };
+
+    // Current language (default: Spanish)
+    let currentLanguage = "es";
+
+    // Function to update language elements
+    function updateLanguage(lang) {
+      const elements = document.querySelectorAll('[data-lang-key]');
+      elements.forEach(element => {
+        const key = element.getAttribute('data-lang-key');
+        if (languageDictionary[lang][key]) {
+          element.textContent = languageDictionary[lang][key];
+        }
+      });
+      
+      document.getElementById('current-lang').textContent = lang.toUpperCase();
+      currentLanguage = lang;
+      
+      // Save to localStorage
+      localStorage.setItem('preferred-language', lang);
+    }
+
+    // Initialize language from localStorage if available
+    document.addEventListener('DOMContentLoaded', function() {
+      const savedLanguage = localStorage.getItem('preferred-language');
+      if (savedLanguage) {
+        updateLanguage(savedLanguage);
+      } else {
+        updateLanguage(currentLanguage);
+      }
+      
+      // Show homepage by default
+      showPage('home');
+      
+      // Set up event listeners
+      setupEventListeners();
+    });
+
+    // Setup event listeners
+    function setupEventListeners() {
+      // Language toggle
+      document.getElementById('language-toggle').addEventListener('click', function() {
+        const newLanguage = currentLanguage === 'es' ? 'en' : 'es';
+        updateLanguage(newLanguage);
+      });
+      
+      // Navigation
+      const navLinks = document.querySelectorAll('[data-page]');
+      navLinks.forEach(link => {
+        link.addEventListener('click', function() {
+          const pageId = this.getAttribute('data-page');
+          showPage(pageId);
+        });
+      });
+      
+      // Duration buttons
+      const durationBtns = document.querySelectorAll('.duration-btn');
+      durationBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+          // Remove active class from all buttons
+          durationBtns.forEach(b => b.classList.remove('bg-primary', 'text-white'));
+          // Add active class to clicked button
+          this.classList.add('bg-primary', 'text-white');
+          // Update hidden input
+          document.getElementById('selected-duration').value = this.getAttribute('data-value');
+        });
+      });
+      
+      // Session form submission
+      document.getElementById('session-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Get selected values
+        const sessionType = document.querySelector('input[name="session-type"]:checked').value;
+        const duration = document.getElementById('selected-duration').value;
+        
+        // Validate form
+        if (!duration) {
+          alert(currentLanguage === 'es' ? 'Por favor selecciona una duración' : 'Please select a duration');
+          return;
+        }
+        
+        // Update session title based on type
+        const titleKey = sessionType === 'meditation' ? 'meditation' : 'combined';
+        document.getElementById('session-title').textContent = 
+          currentLanguage === 'es' ? 
+            (titleKey === 'meditation' ? 'Meditación guiada' : 'Sesión combinada') : 
+            (titleKey === 'meditation' ? 'Guided Meditation' : 'Combined Session');
+        
+        // Show session view
+        showPage('session');
+      });
+      
+      // Back to home button
+      document.getElementById('back-to-home').addEventListener('click', function() {
+        showPage('home');
+      });
+      
+      // Play/pause button
+      document.getElementById('play-pause').addEventListener('click', function() {
+        const audio = document.getElementById('meditation-audio');
+        const icon = this.querySelector('i');
+        
+        if (audio.paused) {
+          audio.play();
+          icon.classList.remove('fa-play');
+          icon.classList.add('fa-pause');
+          
+          // Simulate session completion after a short time (for demo)
+          setTimeout(() => {
+            document.querySelector('.timeline-item').classList.remove('active');
+            document.querySelector('.timeline-item:nth-child(2)').classList.add('active');
+          }, 3000);
+          
+          // Show session complete screen after 8 seconds (for demo)
+          setTimeout(() => {
+            document.querySelector('.session-timeline').style.display = 'none';
+            document.querySelector('.audio-player').style.display = 'none';
+            document.getElementById('session-complete').style.display = 'block';
+          }, 8000);
+        } else {
+          audio.pause();
+          icon.classList.remove('fa-pause');
+          icon.classList.add('fa-play');
+        }
+      });
+    }
+
+    // Show page function
+    function showPage(pageId) {
+      // Hide all pages
+      document.getElementById('home-page').classList.add('hidden');
+      document.getElementById('session-view').classList.add('hidden');
+      document.getElementById('progress-page').classList.add('hidden');
+      document.getElementById('settings-page').classList.add('hidden');
+      
+      // Reset active class on nav items
+      const navItems = document.querySelectorAll('[data-page]');
+      navItems.forEach(item => {
+        item.classList.remove('active-nav', 'text-primary', 'bg-primary', 'bg-opacity-10');
+        item.classList.add('text-gray-500');
+      });
+      
+      // Show selected page
+      if (pageId === 'home') {
+        document.getElementById('home-page').classList.remove('hidden');
+      } else if (pageId === 'session') {
+        document.getElementById('session-view').classList.remove('hidden');
+        // Reset session view to initial state
+        document.querySelector('.session-timeline').style.display = 'block';
+        document.querySelector('.audio-player').style.display = 'block';
+        document.getElementById('session-complete').style.display = 'none';
+      } else if (pageId === 'progress') {
+        document.getElementById('progress-page').classList.remove('hidden');
+      } else if (pageId === 'settings') {
+        document.getElementById('settings-page').classList.remove('hidden');
+      }
+      
+      // Add active class to current nav item
+      const currentNavItems = document.querySelectorAll(`[data-page="${pageId}"]`);
+      currentNavItems.forEach(item => {
+        item.classList.remove('text-gray-500');
+        if (item.tagName === 'A' && item.parentElement.classList.contains('mobile-nav')) {
+          item.classList.add('active-nav', 'text-primary');
+        } else {
+          item.classList.add('bg-primary', 'bg-opacity-10', 'text-primary');
+        }
+      });
+    }
+
+    // Initialize settings from localStorage
+    function loadSettings() {
+      // Implementation would go here in a real app
+      console.log("Loading settings from localStorage");
+    }
+
+    // Save settings to localStorage
+    function saveSettings() {
+      // Implementation would go here in a real app
+      console.log("Saving settings to localStorage");
+    }
+
+    // Load progress data from localStorage
+    function loadProgressData() {
+      // Implementation would go here in a real app
+      console.log("Loading progress data from localStorage");
+    }
+  </script>
+</body>
+</html>
